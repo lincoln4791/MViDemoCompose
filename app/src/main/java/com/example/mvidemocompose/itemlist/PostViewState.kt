@@ -5,3 +5,4 @@ sealed class PostViewState {
     data class Success(val posts: List<Post>) : PostViewState()
     data class Error(val message: String) : PostViewState()
 }
+

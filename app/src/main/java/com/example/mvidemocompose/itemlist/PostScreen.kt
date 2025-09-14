@@ -1,5 +1,7 @@
 package com.example.mvidemocompose.itemlist
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,13 +22,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun PostScreen(viewModel: PostViewModel) {
+fun PostScreen(
+    viewModel: PostViewModel,
+    onNavigateToDetail: (Int) -> Unit
+) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
 
+    // 🔹 Collect one-time effects
     LaunchedEffect(Unit) {
         viewModel.handleIntent(PostIntent.FetchPosts)
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is PostEffect.ShowToast -> {
+                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                }
+                is PostEffect.NavigateToDetail -> {
+                    onNavigateToDetail(effect.postId)
+                }
+            }
+        }
     }
 
     when (state) {
@@ -39,24 +57,26 @@ fun PostScreen(viewModel: PostViewModel) {
             val posts = (state as PostViewState.Success).posts
             LazyColumn {
                 items(posts) { post ->
-                    PostItem(post)
+                    PostItem(post) {
+                        viewModel.handleIntent(PostIntent.SelectPost(post.id))
+                    }
                 }
             }
         }
         is PostViewState.Error -> {
-            val message = (state as PostViewState.Error).message
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = message, color = Color.Red)
+                Text(text = (state as PostViewState.Error).message, color = Color.Red)
             }
         }
     }
 }
 
 @Composable
-fun PostItem(post: Post) {
+fun PostItem(post: Post, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { onClick() }
             .padding(16.dp)
     ) {
         Text(text = post.title, fontWeight = FontWeight.Bold)
@@ -64,3 +84,4 @@ fun PostItem(post: Post) {
         Text(text = post.body)
     }
 }
+
