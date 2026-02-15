@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class PostViewModel : ViewModel() {
+open class PostViewModel : ViewModel() {
 
     private val _state = MutableStateFlow<PostViewState>(PostViewState.Loading)
     val state: StateFlow<PostViewState> = _state.asStateFlow()
